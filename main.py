@@ -4,25 +4,31 @@ import pandas as pd #for data manipulation and managing big data https://pandas.
 import matplotlib #for creating graphs https://matplotlib.org/
 from matplotlib.figure import Figure #for creating graphs https://matplotlib.org/
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg #for creating graphs https://matplotlib.org/
-import graphviz
+import os
 
-def begin():
-    data = input("Enter filepath: ")
-    print(f"Filepath: {data}")
-    read_file(data)
+class TransactionLog:
+    def __init__(self, csv=None):
+        self.df = pd.DataFrame(columns=["Type", "Name", "Amount"])
+        if csv:
+            self.read_file(csv)
 
-def read_file(filepath): #reads new file containing transaction details 
-    df = pd.read_csv(filepath)
-    print(df.head())
-    return
-    
-def delete_transactions(): 
-    return
+    def read_file(self, filename): #reads new file containing transaction details 
+        self.df = pd.read_csv(filename)
+        
+    def delete_all_transactions(self, filename): #wipes transaction records
+        if os.path.exists(filename):
+            os.remove(filename)
+            print("File Deleted!")
+        else: print("File Not Found!")
 
-def sort_by_date():
-    return
+    def get_sorted_transactions(self, by="Type", ascending=True):
+        return self.df.sort_values(by=by, ascending=ascending)
 
-def sort_by_name():
-    return
+data = input("Enter filepath: ")
+tracker = TransactionLog(data)
+print(tracker.df.head())
 
-begin()
+## DEBUGGING STUFF ##
+#sorted_df = tracker.get_sorted_transactions(by="Amount", ascending=True)
+#print(sorted_df.head())
+#tracker.delete_all_transactions(data)
