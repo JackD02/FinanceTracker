@@ -29,6 +29,6 @@ tracker = TransactionLog(data)
 print(tracker.df.head())
 
 ## DEBUGGING STUFF ##
-#sorted_df = tracker.get_sorted_transactions(by="Amount", ascending=True)
+#sorted_df = tracker.get_sorted_transactions(by="Date", ascending=False)
 #print(sorted_df.head())
 #tracker.delete_all_transactions(data)
