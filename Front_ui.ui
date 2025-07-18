@@ -14,8 +14,7 @@
    <string>Dialog</string>
   </property>
   <property name="styleSheet">
-   <string notr="true">background_color: darkblue;
-</string>
+   <string notr="true"/>
   </property>
   <widget class="QWidget" name="verticalLayoutWidget">
    <property name="geometry">
@@ -40,7 +39,7 @@
        <bool>false</bool>
       </property>
       <property name="styleSheet">
-       <string notr="true">text allign: centre</string>
+       <string notr="true"/>
       </property>
       <property name="text">
        <string>FINANCE TRACKING THING</string>
@@ -60,7 +59,7 @@
    </property>
    <layout class="QVBoxLayout" name="Main_Body">
     <item>
-     <widget class="QPushButton" name="pushButton">
+     <widget class="QPushButton" name="btn_overview">
       <property name="text">
        <string>Financial Overview</string>
       </property>
@@ -69,17 +68,24 @@
     <item>
      <widget class="QPushButton" name="btn_load">
       <property name="styleSheet">
-       <string notr="true">background_color: rgb(0, 0, 107);</string>
+       <string notr="true"/>
       </property>
       <property name="text">
-       <string>Load File</string>
+       <string>Load New File</string>
+      </property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QPushButton" name="btn_add">
+      <property name="text">
+       <string>Add to File</string>
       </property>
      </widget>
     </item>
     <item>
      <widget class="QPushButton" name="btn_delete">
       <property name="text">
-       <string>Delete Logs</string>
+       <string>Delete Current Logs</string>
       </property>
      </widget>
     </item>
@@ -90,19 +96,50 @@
       </property>
      </widget>
     </item>
+    <item>
+     <widget class="QPushButton" name="btn_save">
+      <property name="text">
+       <string>Save</string>
+      </property>
+     </widget>
+    </item>
    </layout>
   </widget>
   <widget class="QTableView" name="tbl_trans_log">
    <property name="geometry">
     <rect>
      <x>170</x>
-     <y>70</y>
+     <y>120</y>
      <width>571</width>
-     <height>511</height>
+     <height>461</height>
     </rect>
+   </property>
+   <property name="font">
+    <font>
+     <pointsize>12</pointsize>
+    </font>
    </property>
    <property name="sortingEnabled">
     <bool>true</bool>
+   </property>
+  </widget>
+  <widget class="QLabel" name="lbl_balance">
+   <property name="geometry">
+    <rect>
+     <x>170</x>
+     <y>70</y>
+     <width>571</width>
+     <height>51</height>
+    </rect>
+   </property>
+   <property name="font">
+    <font>
+     <pointsize>26</pointsize>
+     <bold>true</bold>
+    </font>
+   </property>
+   <property name="text">
+    <string>Balance: £0.00</string>
    </property>
   </widget>
  </widget>
