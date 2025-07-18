@@ -6,44 +6,69 @@ from matplotlib.figure import Figure #for creating graphs https://matplotlib.org
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg #for creating graphs https://matplotlib.org/
 import os
 
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QFileDialog, QMainWindow, QTableView
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtCore import QFile
+from PySide6.QtGui import QStandardItemModel, QStandardItem
 
-##SETUP FOR DESIGNER APP FORM##
-app = QApplication([])
+class Ui:
+    def __init__(self):       
+        self.current_file = None
+        self.logic = Logic()
 
-loader = QUiLoader()
-ui_file = QFile("Front_ui.ui")
-ui_file.open(QFile.ReadOnly)
-window = loader.load(ui_file)
-ui_file.close()
-##SETUP FOR DESIGNER APP FORM##
+        ##SETUP FOR DESIGNER APP FORM##
+        loader = QUiLoader()
+        ui_file = QFile("Front_ui.ui")
+        ui_file.open(QFile.ReadOnly)
+        self.window = loader.load(ui_file)
+        ui_file.close()
+        ##SETUP FOR DESIGNER APP FORM##
 
-## methods calling logic ##
-def tester():
-    print("Hello, world!")
+        ## connecting buttons to logic ##
+        self.window.btn_load.clicked.connect(self.load_file)
+        self.window.btn_sort.clicked.connect(self.sort_transactions)
+        ##connecting buttons to logic ##
 
-## methods calling logic ##
+    ## methods calling logic ##
+    def load_file(self):
+        file_name, _ = QFileDialog.getOpenFileName(self.window, "Open CSV", "")
+        if file_name:
+            self.current_file = file_name
+            self.logic.read_file(file_name)  # Pass to logic class
+            self.display_df()
 
-## connecting buttons to logic ##
-window.btn_load.clicked.connect(tester)
+    def delete_file(self):
+        return
 
-##connecting buttons to logic ##
+    def display_df(self):
+        df = self.logic.get_df()
+        if df is None:
+            return
+        model = QStandardItemModel()
+        model.setColumnCount(len(df.columns))
+        model.setHorizontalHeaderLabels(df.columns.tolist())
 
-#Show the window
-window.show()
-app.exec()
+        for row in df.itertuples(index=False):
+            items = [QStandardItem(str(field)) for field in row]
+            model.appendRow(items)
 
-class TransactionLog:
+        self.window.tbl_trans_log.setModel(model)
+        self.window.tbl_trans_log.setSelectionBehavior(QTableView.SelectRows)
+    ## methods calling logic ##
+
+class Logic:
     def __init__(self, csv=None):
-        self.df = pd.DataFrame(columns=["Type", "Name", "Amount"])
-        if csv:
-            self.read_file(csv)
+        self.df = None
 
     def read_file(self, filename): #reads new file containing transaction details 
-        self.df = pd.read_csv(filename)
-        
+        df = pd.read_csv(filename)
+        if 'Amount' in df.columns:
+            df['Amount'] = df['Amount'].round(2)
+        self.df = df
+
+    def get_df(self):
+        return self.df   
+     
     def delete_all_transactions(self, filename): #wipes transaction records
         #currently deletes entire file (in future change to certain logs etc)
         if os.path.exists(filename):
@@ -51,12 +76,12 @@ class TransactionLog:
             print("File Deleted!")
         else: print("File Not Found!")
 
-    def get_sorted_transactions(self, by="Type", ascending=True): #sorts by whatever column name given
-        return self.df.sort_values(by=by, ascending=ascending)
+app = QApplication([]) 
 
-#data = input("Enter filepath: ")
-#tracker = TransactionLog(data)
-#print(tracker.df.head())
+#Show the window
+app_logic = Ui()
+app_logic.window.show()
+app.exec()
 
 ## DEBUGGING STUFF ##
 #sorted_df = tracker.get_sorted_transactions(by="Date", ascending=False)

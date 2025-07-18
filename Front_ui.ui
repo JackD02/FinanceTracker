@@ -14,8 +14,8 @@
    <string>Dialog</string>
   </property>
   <property name="styleSheet">
-   <string notr="true">background_color: rgba(27, 27, 103, 1);
-color: white;</string>
+   <string notr="true">background_color: darkblue;
+</string>
   </property>
   <widget class="QWidget" name="verticalLayoutWidget">
    <property name="geometry">
@@ -29,6 +29,16 @@ color: white;</string>
    <layout class="QVBoxLayout" name="Title_Section">
     <item>
      <widget class="QLabel" name="label">
+      <property name="font">
+       <font>
+        <family>Times New Roman</family>
+        <pointsize>26</pointsize>
+        <bold>true</bold>
+       </font>
+      </property>
+      <property name="autoFillBackground">
+       <bool>false</bool>
+      </property>
       <property name="styleSheet">
        <string notr="true">text allign: centre</string>
       </property>
@@ -42,13 +52,20 @@ color: white;</string>
   <widget class="QWidget" name="verticalLayoutWidget_2">
    <property name="geometry">
     <rect>
-     <x>20</x>
+     <x>10</x>
      <y>70</y>
      <width>151</width>
-     <height>191</height>
+     <height>511</height>
     </rect>
    </property>
    <layout class="QVBoxLayout" name="Main_Body">
+    <item>
+     <widget class="QPushButton" name="pushButton">
+      <property name="text">
+       <string>Financial Overview</string>
+      </property>
+     </widget>
+    </item>
     <item>
      <widget class="QPushButton" name="btn_load">
       <property name="styleSheet">
@@ -74,6 +91,19 @@ color: white;</string>
      </widget>
     </item>
    </layout>
+  </widget>
+  <widget class="QTableView" name="tbl_trans_log">
+   <property name="geometry">
+    <rect>
+     <x>170</x>
+     <y>70</y>
+     <width>571</width>
+     <height>511</height>
+    </rect>
+   </property>
+   <property name="sortingEnabled">
+    <bool>true</bool>
+   </property>
   </widget>
  </widget>
  <resources/>
