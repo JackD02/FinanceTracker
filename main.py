@@ -104,35 +104,28 @@ class Logic:
                 df = pd.read_csv(self.filename)
             except FileNotFoundError:
                 print(f"{self.filename} not found")
-                
+
         if 'Amount' in df.columns:
             df['Amount'] = df['Amount'].round(2)
         self.df = df
 
-    def save_file(self):
+    def save_csv(self):
         if self.df is not None:
             self.df.to_csv(self.filename, index=False)
             print(f"Data saved to {self.filename}")
         
-
     def get_df(self):
         return self.df   
      
     def delete_all_transactions(self, filename): #wipes transaction records
-        #currently deletes entire file (in future change to certain logs etc)
+        #currently deletes entire file (in future change to certain logs etc) OR have different buttons depending on what u want to do
         if os.path.exists(filename):
             os.remove(filename)
-            print("File Deleted!")
-        else: print("File Not Found!")
 
     def get_balance(self):
         if self.df is None:
-            return 0.0
-        income = self.df.loc[self.df['Type'] == 'in', 'Amount'].sum()
-        expenses = self.df.loc[self.df['Type'] == 'out', 'Amount'].sum()
-        bal = income - expenses
-        return round(bal, 2)
-
+            return 0.00
+        return round((self.df.loc[self.df['Type'] == 'in', 'Amount'].sum()) - (self.df.loc[self.df['Type'] == 'out', 'Amount'].sum()), 2)
 
 app = QApplication([]) 
 
@@ -140,8 +133,3 @@ app = QApplication([])
 app_logic = Ui()
 app_logic.window.show()
 app.exec()
-
-## DEBUGGING STUFF ##
-#sorted_df = tracker.get_sorted_transactions(by="Date", ascending=False)
-#print(sorted_df.head())
-#tracker.delete_all_transactions(data)
