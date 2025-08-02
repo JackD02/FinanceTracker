@@ -1,7 +1,4 @@
 import pandas as pd #for data manipulation and managing big data https://pandas.pydata.org/
-import matplotlib #for creating graphs https://matplotlib.org/
-from matplotlib.figure import Figure #for creating graphs https://matplotlib.org/
-from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg #for creating graphs https://matplotlib.org/
 import os
 
 from PySide6.QtWidgets import QApplication, QFileDialog, QMainWindow, QTableView, QLabel
@@ -25,7 +22,7 @@ class Ui:
         self.logic.read_file()
         self.display_df()
         balance = self.logic.get_balance()
-        self.window.lbl_balance.setText(f"Balance: £{balance:.2f}")
+        self.window.lbl_balance.setText(f"Balance: £{balance}")
 
         ## connecting buttons to logic ##
         self.window.btn_load.clicked.connect(self.load_file)
@@ -60,29 +57,29 @@ class Ui:
             balance = self.logic.get_balance()
             self.window.lbl_balance.setText(f"Balance: £{balance:.2f}")
 
-    def delete_file(self):
+    def delete_file(self): ##CALLS DELETE LOGIC
         self.logic.delete_all_transactions(self.current_file)
         self.reset()
 
     def show_overview(self):
         self.logic.get_balance()
 
-    def display_df(self):
+    def display_df(self): # Displays the transaction log saved as the main_file.csv
         df = self.logic.get_df()
         if df is None:
             return
         model = QStandardItemModel()
-        model.setColumnCount(len(df.columns))
-        model.setHorizontalHeaderLabels(df.columns.tolist())
+        model.setColumnCount(len(df.columns)) #setting columns 
+        model.setHorizontalHeaderLabels(df.columns.tolist()) #setting column names
 
-        for row in df.itertuples(index=False):
+        for row in df.itertuples(index=False): #makes each row act as an item
             items = [QStandardItem(str(field)) for field in row]
             model.appendRow(items)
 
         self.window.tbl_trans_log.setModel(model)
         self.window.tbl_trans_log.setSelectionBehavior(QTableView.SelectRows)
     
-    def save_file(self):
+    def save_file(self): #LOOK AT SAVE_CSV
         if self.logic.save_csv():
             print("File saved successfully!")
         else:
@@ -96,12 +93,12 @@ class Logic:
     def read_file(self, filename = None): #reads new file containing transaction details 
         if filename is not None:
             try:
-                df = pd.read_csv(filename)
+                df = pd.read_csv(filename, encoding="ISO-8859-1")
             except FileNotFoundError:
                 print(f"{filename} not found")
         else:
             try:
-                df = pd.read_csv(self.filename)
+                df = pd.read_csv(self.filename, encoding="ISO-8859-1")
             except FileNotFoundError:
                 print(f"{self.filename} not found")
 
@@ -109,23 +106,32 @@ class Logic:
             df['Amount'] = df['Amount'].round(2)
         self.df = df
 
+        ##BALANCE NEEDS FIXED CHECK HERE
+        self.df["Date"] = pd.to_datetime(self.df["Date"], errors="coerce")
+        self.df = self.df.dropna(subset=["Date"])  # remove rows with invalid dates
+        self.df = self.df.sort_values(by="Date", ascending=False)  # newest first
+
     def save_csv(self):
-        if self.df is not None:
+        if self.df is not None: #checking dataframe isnt empty
             self.df.to_csv(self.filename, index=False)
             print(f"Data saved to {self.filename}")
         
-    def get_df(self):
+    def get_df(self): #retrieves df to display
         return self.df   
      
     def delete_all_transactions(self, filename): #wipes transaction records
         #currently deletes entire file (in future change to certain logs etc) OR have different buttons depending on what u want to do
-        if os.path.exists(filename):
+        if os.path.exists(str(filename)):
             os.remove(filename)
+        self.save_csv()
 
     def get_balance(self):
         if self.df is None:
             return 0.00
-        return round((self.df.loc[self.df['Type'] == 'in', 'Amount'].sum()) - (self.df.loc[self.df['Type'] == 'out', 'Amount'].sum()), 2)
+        #balance = pd.to_numeric(self.df["Amount"], errors="coerce").sum() ##THIS NEEDS FIXED, CLOSE TO CALCULATING BALANCE PROPERLY
+        self.df = self.df.sort_values(by="Date", ascending=False)
+        balance = self.df.iloc[0]['Balance']
+        return balance
 
 app = QApplication([]) 
 
