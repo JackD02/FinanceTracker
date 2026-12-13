@@ -128,10 +128,13 @@ class Logic:
     def get_balance(self):
         if self.df is None:
             return 0.00
-        #balance = pd.to_numeric(self.df["Amount"], errors="coerce").sum() ##THIS NEEDS FIXED, CLOSE TO CALCULATING BALANCE PROPERLY
-        self.df = self.df.sort_values(by="Date", ascending=False)
-        balance = self.df.iloc[0]['Balance']
-        return balance
+        self.df.sort_values(by="Date", ascending=False, inplace=True)
+
+        #SMALLTEST TRUE BALANCE = 164.95 - (30.67 + 94.87 + 53.0 + 77.75) = -91.34
+        income = self.df.loc[self.df["Type"] == "in", "Amount"].sum() #Total income
+        spent = self.df.loc[self.df["Type"] == "out", "Amount"].sum() #Total expenses
+
+        return income - spent
 
 app = QApplication([]) 
 
