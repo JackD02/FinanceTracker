@@ -5,6 +5,7 @@ from PySide6.QtWidgets import QApplication, QFileDialog, QMainWindow, QTableView
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtCore import QFile
 from PySide6.QtGui import QStandardItemModel, QStandardItem
+from pandas import test
 
 class Ui:
     def __init__(self):       
@@ -130,11 +131,12 @@ class Logic:
             return 0.00
         self.df.sort_values(by="Date", ascending=False, inplace=True)
 
-        #SMALLTEST TRUE BALANCE = 164.95 - (30.67 + 94.87 + 53.0 + 77.75) = -91.34
-        income = self.df.loc[self.df["Type"] == "in", "Amount"].sum() #Total income
+        #SMALLTEST TRUE BALANCE = 164.95 - (30.67 + 94.87 + 53.0 + 77.75) = -91.34 #Total income
         spent = self.df.loc[self.df["Type"] == "out", "Amount"].sum() #Total expenses
+        income = self.df.loc[self.df["Type"] == "in", "Amount"].sum()
+        
+        return round((income - spent), 2)
 
-        return income - spent
 
 app = QApplication([]) 
 
