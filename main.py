@@ -22,19 +22,21 @@ class Ui:
         ##Default loading file named csv
         self.logic.read_file()
         self.display_df()
-        balance = self.logic.get_balance()
+        income, spent, balance = self.logic.get_balance()
         self.window.lbl_balance.setText(f"Balance: £{balance}")
 
         ## connecting buttons to logic ##
-        self.window.btn_load.clicked.connect(self.load_file)
+        self.window.btn_load.clicked.connect(self.load_file) # load new file button
 
-        self.window.btn_sort.clicked.connect(self.load_file)
+        self.window.btn_sort.clicked.connect(self.load_file) # sort transactions button (currently just reloads file)
 
-        self.window.btn_overview.clicked.connect(self.show_overview)
+        self.window.btn_overview.clicked.connect(self.show_overview) #financial overview button (currently just calls balance method)
 
-        self.window.btn_delete.clicked.connect(self.delete_file)
+        self.window.btn_delete.clicked.connect(self.delete_file) #delete current logs button
 
-        self.window.btn_save.clicked.connect(self.save_file)
+        self.window.btn_save.clicked.connect(self.save_file) #Update file button (saves changes made to the transaction log)
+
+        self.window.btn_test.clicked.connect(self.save_file) #test button for testing purposes
 
 
     ##HELPER METHODS
@@ -55,15 +57,17 @@ class Ui:
             self.logic.read_file(file_name)  # Pass to logic class
             self.display_df()
 
-            balance = self.logic.get_balance()
+            income, spent, balance = self.logic.get_balance()
             self.window.lbl_balance.setText(f"Balance: £{balance:.2f}")
 
     def delete_file(self): ##CALLS DELETE LOGIC
         self.logic.delete_all_transactions(self.current_file)
         self.reset()
 
-    def show_overview(self):
-        self.logic.get_balance()
+    def show_overview(self): 
+        income, spent, balance = self.logic.get_balance()
+        print (f"Total Income: £{income:.2f}, Total Expenses: £{spent:.2f}, Balance: £{balance:.2f}")
+        
 
     def display_df(self): # Displays the transaction log saved as the main_file.csv
         df = self.logic.get_df()
@@ -91,7 +95,28 @@ class Logic:
         self.df = None
         self.filename = "main_file.csv"
 
+    #### PAGE CREATION / FORMATTING METHODS ####    
+        
+    def get_df(self): #retrieves df to display
+        return self.df   
+    
+    def get_balance(self):
+        if self.df is None:
+            return 0.00
+        self.df.sort_values(by="Date", ascending=False, inplace=True)
+
+        #SMALLTEST TRUE BALANCE = 164.95 - (30.67 + 94.87 + 53.0 + 77.75) = -91.34 #Total income
+        spent = self.df.loc[self.df["Type"] == "out", "Amount"].sum() #Total expenses
+        income = self.df.loc[self.df["Type"] == "in", "Amount"].sum()
+
+        balance = round((income - spent), 2) 
+        return income, spent, balance
+
+    #### BUTTON LOGIC ####
+
+    #LOAD NEW FILE BUTTON
     def read_file(self, filename = None): #reads new file containing transaction details 
+        print("reading file")
         if filename is not None:
             try:
                 df = pd.read_csv(filename, encoding="ISO-8859-1")
@@ -107,35 +132,24 @@ class Logic:
             df['Amount'] = df['Amount'].round(2)
         self.df = df
 
-        ##BALANCE NEEDS FIXED CHECK HERE
         self.df["Date"] = pd.to_datetime(self.df["Date"], errors="coerce")
         self.df = self.df.dropna(subset=["Date"])  # remove rows with invalid dates
-        self.df = self.df.sort_values(by="Date", ascending=False)  # newest first
+        self.df = self.df.sort_values(by="Date", ascending=False)  # newest first   
 
+    #UPDATE FILE BUTTON
     def save_csv(self):
         if self.df is not None: #checking dataframe isnt empty
             self.df.to_csv(self.filename, index=False)
             print(f"Data saved to {self.filename}")
-        
-    def get_df(self): #retrieves df to display
-        return self.df   
-     
+
+    #DELETE CURRENT LOGS BUTTON 
     def delete_all_transactions(self, filename): #wipes transaction records
         #currently deletes entire file (in future change to certain logs etc) OR have different buttons depending on what u want to do
         if os.path.exists(str(filename)):
             os.remove(filename)
         self.save_csv()
 
-    def get_balance(self):
-        if self.df is None:
-            return 0.00
-        self.df.sort_values(by="Date", ascending=False, inplace=True)
 
-        #SMALLTEST TRUE BALANCE = 164.95 - (30.67 + 94.87 + 53.0 + 77.75) = -91.34 #Total income
-        spent = self.df.loc[self.df["Type"] == "out", "Amount"].sum() #Total expenses
-        income = self.df.loc[self.df["Type"] == "in", "Amount"].sum()
-        
-        return round((income - spent), 2)
 
 
 app = QApplication([]) 

@@ -103,6 +103,13 @@
       </property>
      </widget>
     </item>
+    <item>
+     <widget class="QPushButton" name="btn_test">
+      <property name="text">
+       <string>Test Button</string>
+      </property>
+     </widget>
+    </item>
    </layout>
   </widget>
   <widget class="QTableView" name="tbl_trans_log">
