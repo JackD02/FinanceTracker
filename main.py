@@ -7,6 +7,10 @@ from PySide6.QtCore import QFile
 from PySide6.QtGui import QStandardItemModel, QStandardItem
 from pandas import test
 
+""" Finance Tracker App - Main.py"""
+
+""" for Testing of XML file validity, run test.py to check if the XML is valid and can be loaded into the app """
+
 class Ui:
     def __init__(self):       
         self.current_file = None
@@ -23,7 +27,10 @@ class Ui:
         self.logic.read_file()
         self.display_df()
         income, spent, balance = self.logic.get_balance()
+        self.balance_checker()
         self.window.lbl_balance.setText(f"Balance: £{balance}")
+        
+
 
         ## connecting buttons to logic ##
         self.window.btn_load.clicked.connect(self.load_file) # load new file button
@@ -46,6 +53,12 @@ class Ui:
         #reset labels
         self.window.lbl_balance.setText(f"Balance: £0.00")
 
+    def balance_checker(self): #checks if balance is negative and changes label colour accordingly
+        income, spent, balance = self.logic.get_balance()
+        if balance < 0:
+            self.window.lbl_balance.setStyleSheet("color: red;")
+        else:
+            self.window.lbl_balance.setStyleSheet("color: green;")
 
     ## methods calling logic ##
     def load_file(self): # LOOK AT LOGIC FOR LOADING OTHER FILES
@@ -59,6 +72,8 @@ class Ui:
 
             income, spent, balance = self.logic.get_balance()
             self.window.lbl_balance.setText(f"Balance: £{balance:.2f}")
+            self.balance_checker()
+
 
     def delete_file(self): ##CALLS DELETE LOGIC
         self.logic.delete_all_transactions(self.current_file)
@@ -67,8 +82,6 @@ class Ui:
     def show_overview(self): 
         income, spent, balance = self.logic.get_balance()
         self.window.lbl_balance.setText(f"Total Income: £{income:.2f}, Total Expenses: £{spent:.2f}, Balance: £{balance:.2f}")
-        print (f"Total Income: £{income:.2f}, Total Expenses: £{spent:.2f}, Balance: £{balance:.2f}")
-        
 
     def display_df(self): # Displays the transaction log saved as the main_file.csv
         df = self.logic.get_df()
