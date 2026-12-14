@@ -102,13 +102,14 @@ class Logic:
         return self.df   
     
     def get_balance(self):
+        # Method to calculate balance, also gives total income and total expenses for the overview
         if self.df is None:
             return 0.00
         self.df.sort_values(by="Date", ascending=False, inplace=True)
 
         #SMALLTEST TRUE BALANCE = 164.95 - (30.67 + 94.87 + 53.0 + 77.75) = -91.34 #Total income
         spent = self.df.loc[self.df["Type"] == "out", "Amount"].sum() #Total expenses
-        income = self.df.loc[self.df["Type"] == "in", "Amount"].sum()
+        income = self.df.loc[self.df["Type"] == "in", "Amount"].sum() #Total income
 
         balance = round((income - spent), 2) 
         return income, spent, balance
