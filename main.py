@@ -30,7 +30,7 @@ class Ui:
 
         self.window.btn_sort.clicked.connect(self.load_file) # sort transactions button (currently just reloads file)
 
-        self.window.btn_overview.clicked.connect(self.show_overview) #financial overview button (currently just calls balance method)
+        self.window.btn_overview.clicked.connect(self.show_overview) #financial overview button
 
         self.window.btn_delete.clicked.connect(self.delete_file) #delete current logs button
 
@@ -66,6 +66,7 @@ class Ui:
 
     def show_overview(self): 
         income, spent, balance = self.logic.get_balance()
+        self.window.lbl_balance.setText(f"Total Income: £{income:.2f}, Total Expenses: £{spent:.2f}, Balance: £{balance:.2f}")
         print (f"Total Income: £{income:.2f}, Total Expenses: £{spent:.2f}, Balance: £{balance:.2f}")
         
 
@@ -148,9 +149,6 @@ class Logic:
         if os.path.exists(str(filename)):
             os.remove(filename)
         self.save_csv()
-
-
-
 
 app = QApplication([]) 
 
