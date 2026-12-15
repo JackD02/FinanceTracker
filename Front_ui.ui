@@ -8,7 +8,7 @@
     <x>0</x>
     <y>0</y>
     <width>2000</width>
-    <height>609</height>
+    <height>700</height>
    </rect>
   </property>
 
@@ -86,7 +86,7 @@
     <item>
      <widget class="QPushButton" name="btn_add">
       <property name="text">
-       <string>Add to File</string>
+       <string>Add Transaction</string>
       </property>
      </widget>
     </item>
@@ -131,7 +131,7 @@
     <rect>
      <x>170</x>
      <y>70</y>
-     <width>1500</width>
+     <width>600</width>
      <height>51</height>
     </rect>
    </property>
@@ -150,7 +150,7 @@
      <number>0</number>
     </property>
     <property name="spacing">
-     <number>50</number>
+     <number>10</number>
     </property>
 
     <item>

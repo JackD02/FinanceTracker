@@ -36,9 +36,11 @@ class Ui:
         ## connecting buttons to logic ##
         self.window.btn_load.clicked.connect(self.load_file) # load new file button
 
+        self.window.btn_add.clicked.connect(self.add_transaction) # add new transaction button
+
         self.window.btn_sort.clicked.connect(self.load_file) # sort transactions button (currently just reloads file) NOT NEEDED, TABLE ALLOWS SORTING BY CLICKING COLUMN HEADERS
 
-        self.window.btn_overview.clicked.connect(self.show_overview) #financial overview button NO LONGER NEEDED 
+        self.window.btn_overview.clicked.connect(self.show_overview) #financial overview button hsows table with all transactions
 
         self.window.btn_delete.clicked.connect(self.delete_file) #delete current logs button
 
@@ -79,6 +81,8 @@ class Ui:
             self.window.lbl_balance.setText(f"Balance: £{balance:.2f}")
             self.balance_checker()
 
+    def add_transaction(self): #LOOK AT LOGIC FOR ADDING TRANSACTION
+        return # Placeholder for adding transaction logic
 
     def delete_file(self): ##CALLS DELETE LOGIC
         self.logic.delete_all_transactions(self.current_file)
