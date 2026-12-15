@@ -74,8 +74,6 @@ class Ui:
         file_name, _ = QFileDialog.getOpenFileName(self.window, "Open CSV", "")
         if file_name:
             self.current_file = file_name
-            print(self.current_file)
-            print(file_name)
             self.logic.read_file(file_name)  # Pass to logic class
             self.display_df()
 
@@ -91,7 +89,7 @@ class Ui:
 
             self.logic.concat_file(file_name) # Pass to Logic class
             self.display_df()
-
+            self.balance_checker()
 
 
     def delete_file(self): ##CALLS DELETE LOGIC
@@ -194,6 +192,10 @@ class Logic:
             self.df = new_df
         else:
             self.df = pd.concat([self.df, new_df], ignore_index=True)
+
+        self.df["Date"] = pd.to_datetime(self.df["Date"], errors="coerce")
+        self.df = self.df.dropna(subset=["Date"])  # remove rows with invalid dates
+        self.df = self.df.sort_values(by="Date", ascending=False)  # newest first  
 
         self.save_csv()
                 
