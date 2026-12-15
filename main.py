@@ -7,7 +7,6 @@ from PySide6.QtWidgets import QApplication, QFileDialog, QMainWindow, QTableView
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtCore import QFile
 from PySide6.QtGui import QStandardItemModel, QStandardItem
-from pandas import test
 
 """ Finance Tracker App - Main.py"""
 
@@ -28,7 +27,6 @@ class Ui:
         ##Default loading file named csv
         self.logic.read_file()
         self.display_df()
-        income, spent, balance= self.logic.get_balance()
         self.balance_checker()
 
         self.window.tbl_trans_log.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch) #makes table columns stretch to fit window size
@@ -51,7 +49,8 @@ class Ui:
         self.window.btn_test.clicked.connect(self.save_file) #test button for testing purposes
 
 
-    ##HELPER METHODS
+    ## HELPER METHODS ##
+
     def reset(self):#resets wigets etc to look same/similar to how it was originally
         #reset transaction table
         self.window.tbl_trans_log.setModel(None)
@@ -70,6 +69,7 @@ class Ui:
         self.window.lbl_outgoing.setText(f"Outgoing: £{spent:.2f}")            
 
     ## methods calling logic ##
+
     def load_file(self): # LOOK AT LOGIC FOR LOADING OTHER FILES
         file_name, _ = QFileDialog.getOpenFileName(self.window, "Open CSV", "")
         if file_name:
@@ -77,8 +77,6 @@ class Ui:
             self.logic.read_file(file_name)  # Pass to logic class
             self.display_df()
 
-            income, spent, balance = self.logic.get_balance()
-            self.window.lbl_balance.setText(f"Balance: £{balance:.2f}")
             self.balance_checker()
 
     def add_transaction(self): #LOOK AT LOGIC FOR ADDING TRANSACTION
@@ -97,7 +95,7 @@ class Ui:
         self.reset()
 
     def show_overview(self): 
-        self.window.tbl_trans_log.show() # un hides transaction table
+        self.window.tbl_trans_log.show() # un-hides transaction table
 
     def display_df(self): # Displays the transaction log saved as the main_file.csv
         df = self.logic.get_df()
@@ -136,7 +134,7 @@ class Logic:
             return 0.00
         self.df.sort_values(by="Date", ascending=False, inplace=True)
 
-        #SMALLTEST TRUE BALANCE = 164.95 - (30.67 + 94.87 + 53.0 + 77.75) = -91.34 #Total income
+        #SMALLTEST TRUE BALANCE = 164.95 - (30.67 + 94.87 + 53.0 + 77.75) = -91.34 
         spent = self.df.loc[self.df["Type"] == "out", "Amount"].sum() #Total expenses
         income = self.df.loc[self.df["Type"] == "in", "Amount"].sum() #Total income
 
@@ -181,6 +179,7 @@ class Logic:
             os.remove(filename)
         self.save_csv()
 
+    #ADD TRANSACTION BUTTON
     def concat_file(self, filename): #adds new transaction to the main_file.csv
         #Checks file being combines exists
         if not os.path.exists(filename):
