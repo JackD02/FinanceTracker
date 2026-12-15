@@ -5,7 +5,7 @@ import os
 
 from PySide6.QtWidgets import QApplication, QFileDialog, QMainWindow, QTableView, QLabel, QHeaderView, QVBoxLayout, QWidget
 from PySide6.QtUiTools import QUiLoader
-from PySide6.QtCore import QFile
+from PySide6.QtCore import QFile, QIODevice
 from PySide6.QtGui import QStandardItemModel, QStandardItem
 
 """ Finance Tracker App - Main.py"""
@@ -19,10 +19,21 @@ class Ui:
 
         ##SETUP FOR DESIGNER APP FORM##
         loader = QUiLoader()
-        ui_file = QFile("Front_ui.ui")
-        ui_file.open(QFile.ReadOnly)
+
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+
+        ui_path = os.path.join(base_dir, "Front_ui.ui")
+
+        ui_file = QFile(ui_path)
+
+        if not ui_file.open(QIODevice.OpenModeFlag.ReadOnly):
+            raise FileNotFoundError(f"Could not open UI file: {ui_path}")
+
         self.window = loader.load(ui_file)
         ui_file.close()
+
+        if self.window is None:
+            raise RuntimeError(f"Failed to load UI file: {ui_path}")
 
         ##Default loading file named csv
         self.logic.read_file()
@@ -83,7 +94,6 @@ class Ui:
         file_name, _ = QFileDialog.getOpenFileName(self.window, "Open CSV", "")
         if file_name:
             self.current_file = file_name
-            print(self.current_file)
 
             self.logic.concat_file(file_name) # Pass to Logic class tp combine files
             self.display_df() # refreshes table
@@ -121,7 +131,9 @@ class Ui:
 class Logic:
     def __init__(self, csv=None):
         self.df = None
-        self.filename = "main_file.csv"
+
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+        self.filename = os.path.join(base_dir, "Data", "main_file.csv")
 
     #### PAGE CREATION / FORMATTING METHODS ####    
         
