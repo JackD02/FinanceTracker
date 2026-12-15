@@ -26,7 +26,7 @@ class Ui:
         ##Default loading file named csv
         self.logic.read_file()
         self.display_df()
-        income, spent, balance = self.logic.get_balance()
+        income, spent, balance= self.logic.get_balance()
         self.balance_checker()
 
         self.window.tbl_trans_log.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch) #makes table columns stretch to fit window size
@@ -63,9 +63,9 @@ class Ui:
         else:
             self.window.lbl_balance.setStyleSheet("color: #27AE60;") # green
 
-        self.window.lbl_balance.setText(f"Balance: £{balance:.2f}")
-        self.window.lbl_incoming.setText(f"Income: £{income:-.2f}")
-        self.window.lbl_outgoing.setText(f"Outgoing: £{spent:-.2f}")            
+        self.window.lbl_balance.setText(f"Balance: £{balance}")
+        self.window.lbl_incoming.setText(f"Income: £{income}")
+        self.window.lbl_outgoing.setText(f"Outgoing: £{spent}")            
 
     ## methods calling logic ##
     def load_file(self): # LOOK AT LOGIC FOR LOADING OTHER FILES
@@ -82,7 +82,13 @@ class Ui:
             self.balance_checker()
 
     def add_transaction(self): #LOOK AT LOGIC FOR ADDING TRANSACTION
-        return # Placeholder for adding transaction logic
+        file_name, _ = QFileDialog.getOpenFileName(self.window, "Open CSV", "")
+        if file_name:
+            self.current_file = file_name
+            print(self.current_file)
+            print(file_name)
+            self.logic.concat_file(file_name) # Pass to Logic class
+        self.reset()
 
     def delete_file(self): ##CALLS DELETE LOGIC
         self.logic.delete_all_transactions(self.current_file)
@@ -173,6 +179,15 @@ class Logic:
             os.remove(filename)
         self.save_csv()
 
+    def concat_file(self, filename): #adds new transaction to the main_file.csv
+        if self.df is not None:
+            try:
+                new_df = pd.read_csv(filename, encoding="ISO-8859-1")
+                self.df = pd.concat([self.df, new_df], ignore_index=True)
+                self.save_csv()
+            except FileNotFoundError:
+                print(f"{filename} not found")
+                
 app = QApplication([]) 
 
 #Show the window

@@ -86,7 +86,7 @@
     <item>
      <widget class="QPushButton" name="btn_add">
       <property name="text">
-       <string>Add Transaction</string>
+       <string>Add Transactions</string>
       </property>
      </widget>
     </item>
