@@ -28,16 +28,13 @@ class Ui:
         self.display_df()
         income, spent, balance = self.logic.get_balance()
         self.balance_checker()
-        self.window.lbl_balance.setText(f"Balance: £{balance}")
-        
-
 
         ## connecting buttons to logic ##
         self.window.btn_load.clicked.connect(self.load_file) # load new file button
 
-        self.window.btn_sort.clicked.connect(self.load_file) # sort transactions button (currently just reloads file)
+        self.window.btn_sort.clicked.connect(self.load_file) # sort transactions button (currently just reloads file) NOT NEEDED, TABLE ALLOWS SORTING BY CLICKING COLUMN HEADERS
 
-        self.window.btn_overview.clicked.connect(self.show_overview) #financial overview button
+        self.window.btn_overview.clicked.connect(self.show_overview) #financial overview button NO LONGER NEEDED 
 
         self.window.btn_delete.clicked.connect(self.delete_file) #delete current logs button
 
@@ -53,12 +50,16 @@ class Ui:
         #reset labels
         self.window.lbl_balance.setText(f"Balance: £0.00")
 
-    def balance_checker(self): #checks if balance is negative and changes label colour accordingly
+    def balance_checker(self): #checks if balance is negative and changes label colours + updates labels accordingly
         income, spent, balance = self.logic.get_balance()
         if balance < 0:
-            self.window.lbl_balance.setStyleSheet("color: red;")
+            self.window.lbl_balance.setStyleSheet("color: #E74C3C;") # red
         else:
-            self.window.lbl_balance.setStyleSheet("color: green;")
+            self.window.lbl_balance.setStyleSheet("color: #27AE60;") # green
+
+        self.window.lbl_balance.setText(f"Balance: £{balance:.2f}")
+        self.window.lbl_incoming.setText(f"Income: £{income:-.2f}")
+        self.window.lbl_outgoing.setText(f"Outgoing: £{spent:-.2f}")            
 
     ## methods calling logic ##
     def load_file(self): # LOOK AT LOGIC FOR LOADING OTHER FILES
@@ -125,6 +126,7 @@ class Logic:
         income = self.df.loc[self.df["Type"] == "in", "Amount"].sum() #Total income
 
         balance = round((income - spent), 2) 
+
         return income, spent, balance
 
     #### BUTTON LOGIC ####
