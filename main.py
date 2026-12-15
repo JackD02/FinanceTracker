@@ -1,7 +1,7 @@
 import pandas as pd #for data manipulation and managing big data https://pandas.pydata.org/
 import os
 
-from PySide6.QtWidgets import QApplication, QFileDialog, QMainWindow, QTableView, QLabel
+from PySide6.QtWidgets import QApplication, QFileDialog, QMainWindow, QTableView, QLabel, QHeaderView, QVBoxLayout, QWidget
 from PySide6.QtUiTools import QUiLoader
 from PySide6.QtCore import QFile
 from PySide6.QtGui import QStandardItemModel, QStandardItem
@@ -29,6 +29,10 @@ class Ui:
         income, spent, balance = self.logic.get_balance()
         self.balance_checker()
 
+        self.window.tbl_trans_log.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch) #makes table columns stretch to fit window size
+
+        self.window.tbl_trans_log.hide()
+        
         ## connecting buttons to logic ##
         self.window.btn_load.clicked.connect(self.load_file) # load new file button
 
@@ -81,8 +85,7 @@ class Ui:
         self.reset()
 
     def show_overview(self): 
-        income, spent, balance = self.logic.get_balance()
-        self.window.lbl_balance.setText(f"Total Income: £{income:.2f}, Total Expenses: £{spent:.2f}, Balance: £{balance:.2f}")
+        self.window.tbl_trans_log.show()
 
     def display_df(self): # Displays the transaction log saved as the main_file.csv
         df = self.logic.get_df()

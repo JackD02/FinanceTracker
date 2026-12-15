@@ -48,7 +48,7 @@
        <string notr="true"/>
       </property>
       <property name="text">
-       <string>FINANCE TRACKING THING</string>
+       <string>Combined Financial Tracker</string>
       </property>
      </widget>
     </item>
@@ -157,8 +157,8 @@
      <widget class="QLabel" name="lbl_incoming">
       <property name="font">
        <font>
-        <pointsize>26</pointsize>
-        <bold>true</bold>
+        <pointsize>14</pointsize>
+        <bold>false</bold>
        </font>
       </property>
       <property name="styleSheet">
@@ -174,8 +174,8 @@
      <widget class="QLabel" name="lbl_outgoing">
       <property name="font">
        <font>
-        <pointsize>26</pointsize>
-        <bold>true</bold>
+        <pointsize>14</pointsize>
+        <bold>false</bold>
        </font>
       </property>
       <property name="styleSheet">
@@ -191,8 +191,8 @@
      <widget class="QLabel" name="lbl_balance">
       <property name="font">
        <font>
-        <pointsize>26</pointsize>
-        <bold>true</bold>
+        <pointsize>14</pointsize>
+        <bold>false</bold>
        </font>
       </property>
       <property name="text">
