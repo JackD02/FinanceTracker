@@ -33,7 +33,7 @@ class Ui:
 
         self.window.tbl_trans_log.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch) #makes table columns stretch to fit window size
 
-        self.window.tbl_trans_log.hide()
+        self.window.tbl_trans_log.hide() #hides transaction logs by default
         
         ## connecting buttons to logic ##
         self.window.btn_load.clicked.connect(self.load_file) # load new file button
@@ -87,9 +87,9 @@ class Ui:
             self.current_file = file_name
             print(self.current_file)
 
-            self.logic.concat_file(file_name) # Pass to Logic class
-            self.display_df()
-            self.balance_checker()
+            self.logic.concat_file(file_name) # Pass to Logic class tp combine files
+            self.display_df() # refreshes table
+            self.balance_checker() # refreshes values
 
 
     def delete_file(self): ##CALLS DELETE LOGIC
@@ -97,7 +97,7 @@ class Ui:
         self.reset()
 
     def show_overview(self): 
-        self.window.tbl_trans_log.show()
+        self.window.tbl_trans_log.show() # un hides transaction table
 
     def display_df(self): # Displays the transaction log saved as the main_file.csv
         df = self.logic.get_df()
@@ -181,23 +181,25 @@ class Logic:
             os.remove(filename)
         self.save_csv()
 
-    def concat_file(self, filename): #adds new transaction to the main_file.csv)
+    def concat_file(self, filename): #adds new transaction to the main_file.csv
+        #Checks file being combines exists
         if not os.path.exists(filename):
                 print(f"{filename} not found")
                 return
 
+        #turns target file to a dataframe
         new_df = pd.read_csv(filename, encoding="ISO-8859-1")
         
         if self.df is None:
-            self.df = new_df
+            self.df = new_df # If no main file exists this file becomes it
         else:
-            self.df = pd.concat([self.df, new_df], ignore_index=True)
+            self.df = pd.concat([self.df, new_df], ignore_index=True) # concat target file to main
 
-        self.df["Date"] = pd.to_datetime(self.df["Date"], errors="coerce")
+        self.df["Date"] = pd.to_datetime(self.df["Date"], errors="coerce") 
         self.df = self.df.dropna(subset=["Date"])  # remove rows with invalid dates
         self.df = self.df.sort_values(by="Date", ascending=False)  # newest first  
 
-        self.save_csv()
+        self.save_csv() #updates file
                 
 app = QApplication([]) 
 
