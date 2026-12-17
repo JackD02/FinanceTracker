@@ -8,9 +8,13 @@ from PySide6.QtUiTools import QUiLoader
 from PySide6.QtCore import QFile, QIODevice
 from PySide6.QtGui import QStandardItemModel, QStandardItem
 
+from APIs import Trading212_api
+
 """ Finance Tracker App - Main.py"""
 
 """ for Testing of XML file validity, run test.py to check if the XML is valid and can be loaded into the app """
+
+#trading = Trading212_api.Trading()
 
 class Ui:
     def __init__(self):       
