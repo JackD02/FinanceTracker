@@ -2,6 +2,7 @@ from fileinput import filename
 
 import pandas as pd #for data manipulation and managing big data https://pandas.pydata.org/
 import os
+import ast
 
 from PySide6.QtWidgets import QApplication, QFileDialog, QMainWindow, QTableView, QLabel, QHeaderView, QVBoxLayout, QWidget
 from PySide6.QtUiTools import QUiLoader
@@ -53,7 +54,7 @@ class Ui:
 
         self.window.btn_add.clicked.connect(self.add_transaction) # add new transaction button
 
-        self.window.btn_sort.clicked.connect(self.load_file) # sort transactions button (currently just reloads file) NOT NEEDED, TABLE ALLOWS SORTING BY CLICKING COLUMN HEADERS
+        self.window.btn_sort.clicked.connect(self.load_trade_file) # sort transactions button (currently just reloads file) NOT NEEDED, TABLE ALLOWS SORTING BY CLICKING COLUMN HEADERS
 
         self.window.btn_overview.clicked.connect(self.show_overview) #financial overview button hsows table with all transactions
 
@@ -70,6 +71,8 @@ class Ui:
         self.window.tbl_trans_log.setModel(None)
         #reset labels
         self.window.lbl_balance.setText(f"Balance: £0.00")
+        self.window.lbl_incoming.setText(f"Income: £0.00")
+        self.window.lbl_outgoing.setText(f"Outgoing: £0.00")
 
     def balance_checker(self): #checks if balance is negative and changes label colours + updates labels accordingly
         income, spent, balance = self.logic.get_balance()
@@ -83,8 +86,16 @@ class Ui:
         self.window.lbl_outgoing.setText(f"Outgoing: £{spent:.2f}")            
 
     ## methods calling logic ##
+    def load_trade_file(self):
+        self.reset()
+        file_name, _ = QFileDialog.getOpenFileName(self.window, "Open CSV", "")
+        if file_name:
+            self.current_file = file_name
+            self.logic.read_file(file_name)  # Pass to logic class
+            self.display_df()
 
     def load_file(self): # LOOK AT LOGIC FOR LOADING OTHER FILES
+        self.reset()
         file_name, _ = QFileDialog.getOpenFileName(self.window, "Open CSV", "")
         if file_name:
             self.current_file = file_name
@@ -133,9 +144,11 @@ class Ui:
 
     def test_load_api(self):
         #API TEST
-        trade_bal = self.trading.get_cash_balance() #returns json data
-        df = pd.read_json(trade_bal) 
-        #self.display_df(df)
+        trade_bal = self.trading.get_investments() #returns a list
+        #trade_bal = [ast.literal_eval(item) for item in trade_bal]
+        df = pd.DataFrame(trade_bal) # convert list to a Dataframe 
+        df.to_csv("Data/TradingBalance.csv", index=False) #Save dataframe as a Csv file
+        #self.load_trade_file(trade_bal)
 
 
 class Logic:
@@ -184,9 +197,10 @@ class Logic:
             df['Amount'] = df['Amount'].round(2)
         self.df = df
 
-        self.df["Date"] = pd.to_datetime(self.df["Date"], errors="coerce")
-        self.df = self.df.dropna(subset=["Date"])  # remove rows with invalid dates
-        self.df = self.df.sort_values(by="Date", ascending=False)  # newest first   
+        if 'Date' in df.columns:
+            self.df["Date"] = pd.to_datetime(self.df["Date"], errors="coerce")
+            self.df = self.df.dropna(subset=["Date"])  # remove rows with invalid dates
+            self.df = self.df.sort_values(by="Date", ascending=False)  # newest first   
 
     #UPDATE FILE BUTTON
     def save_csv(self):

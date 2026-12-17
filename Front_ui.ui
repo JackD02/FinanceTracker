@@ -102,7 +102,7 @@
     <item>
      <widget class="QPushButton" name="btn_sort">
       <property name="text">
-       <string>Sort Transactions</string>
+       <string>Load Investments</string>
       </property>
      </widget>
     </item>
