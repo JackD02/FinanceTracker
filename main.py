@@ -8,16 +8,16 @@ from PySide6.QtUiTools import QUiLoader
 from PySide6.QtCore import QFile, QIODevice
 from PySide6.QtGui import QStandardItemModel, QStandardItem
 
-from APIs import Trading212_api
+from APIs.Trading212_api import Trading
 
 """ Finance Tracker App - Main.py"""
 
 """ for Testing of XML file validity, run test.py to check if the XML is valid and can be loaded into the app """
 
-#trading = Trading212_api.Trading()
-
 class Ui:
     def __init__(self):       
+        self.trading = Trading()
+
         self.current_file = None
         self.logic = Logic()
 
@@ -61,8 +61,7 @@ class Ui:
 
         self.window.btn_save.clicked.connect(self.save_file) #Update file button (saves changes made to the transaction log)
 
-        self.window.btn_test.clicked.connect(self.save_file) #test button for testing purposes
-
+        self.window.btn_test.clicked.connect(self.test_load_api) #test button for testing purposes
 
     ## HELPER METHODS ##
 
@@ -131,6 +130,13 @@ class Ui:
             print("File saved successfully!")
         else:
             print("No file loaded or error saving file.")
+
+    def test_load_api(self):
+        #API TEST
+        trade_bal = self.trading.get_cash_balance() #returns json data
+        df = pd.read_json(trade_bal) 
+        #self.display_df(df)
+
 
 class Logic:
     def __init__(self, csv=None):
