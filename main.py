@@ -145,10 +145,9 @@ class Ui:
     def test_load_api(self):
         #API TEST
         trade_bal = self.trading.get_investments() #returns a list
-        #trade_bal = [ast.literal_eval(item) for item in trade_bal]
+
         df = pd.DataFrame(trade_bal) # convert list to a Dataframe 
         df.to_csv("Data/TradingBalance.csv", index=False) #Save dataframe as a Csv file
-        #self.load_trade_file(trade_bal)
 
 
 class Logic:
